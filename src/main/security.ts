@@ -1,9 +1,12 @@
 import { session } from 'electron'
 
-// Lectern works entirely offline. This makes that a rule rather than a promise:
-// - every request that would leave the computer is blocked
+// Lectern's window works entirely offline. This makes that a rule rather than a promise:
+// - every request from the window that would leave the computer is blocked
 // - the page may use the microphone (for voice commands) and nothing else: no camera,
 //   location, notifications and so on
+//
+// The one time Lectern goes online is if you download the natural voices in Settings. That's
+// done by the main process, not the window, and only fetches fixed files (see kokoroDownload.ts).
 
 // Addresses that stay on this computer
 const LOCAL_PROTOCOLS = new Set(['file:', 'lectern:', 'data:', 'blob:', 'devtools:', 'chrome:'])

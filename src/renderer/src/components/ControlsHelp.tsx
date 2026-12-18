@@ -6,6 +6,7 @@ import { EASE_OUT } from '../lib/motion'
 
 type Props = {
   mode: ReadingMode
+  listening: boolean // the book is being read aloud
   onClose: () => void
 }
 
@@ -41,7 +42,7 @@ function VoiceWords({ command }: { command: Command }): React.JSX.Element {
 }
 
 // Every key and voice command, built from the command list in lib/commands.ts
-export default function ControlsHelp({ mode, onClose }: Props): React.JSX.Element {
+export default function ControlsHelp({ mode, listening, onClose }: Props): React.JSX.Element {
   const voiceKey = shortcut('voice.toggle') // null if you've removed its keys
   return (
     <motion.div
@@ -90,7 +91,9 @@ export default function ControlsHelp({ mode, onClose }: Props): React.JSX.Elemen
                 {group}
               </p>
               {COMMANDS.filter((command) => command.group === group).map((command) => {
-                const unavailable = command.only !== undefined && command.only !== mode
+                const unavailable =
+                  (command.only !== undefined && command.only !== mode) ||
+                  (command.listening === true && !listening)
                 return (
                   <div
                     key={command.id}
@@ -100,6 +103,9 @@ export default function ControlsHelp({ mode, onClose }: Props): React.JSX.Elemen
                       {command.label}
                       {command.only === 'original' && (
                         <span className="ml-2 text-xs text-neutral-500">original pages</span>
+                      )}
+                      {command.listening && (
+                        <span className="ml-2 text-xs text-neutral-500">while reading aloud</span>
                       )}
                     </p>
                     <Keys command={command} />
@@ -115,6 +121,10 @@ export default function ControlsHelp({ mode, onClose }: Props): React.JSX.Elemen
           Turn voice on with {voiceKey ? `${voiceKey} or ` : ''}the mic button, then say the words
           on their own. You can also click the right or left half of the page to turn it. Press ? or
           Esc to close.
+        </p>
+        <p className="mt-2 text-xs leading-relaxed text-neutral-500">
+          While a book is being read aloud, voice only listens for “pause”, “rewind”, “my stats” and
+          “library”, so words in the book can’t set off anything else. Headphones help it hear you.
         </p>
       </motion.div>
     </motion.div>

@@ -6,6 +6,7 @@ import { shortcut } from '../lib/commands'
 import appIcon from '../../../../resources/icon.png'
 import LibrarySettings from './LibrarySettings'
 import LicencesDialog from './LicencesDialog'
+import ListenOptions from './ListenOptions'
 import ShortcutSettings from './ShortcutSettings'
 import VoiceOptions from './VoiceOptions'
 import { PageLayout, Section } from './Page'
@@ -26,6 +27,7 @@ export default function SettingsPage({
 }): React.JSX.Element {
   const [version, setVersion] = useState('')
   const voiceKey = shortcut('voice.toggle') // null if you've removed its keys
+  const listenKey = shortcut('listen.toggle')
   const [showLicences, setShowLicences] = useState(false)
 
   useEffect(() => {
@@ -46,6 +48,13 @@ export default function SettingsPage({
         description={`Turn on voice commands in a book with ${voiceKey ? `${voiceKey} or ` : ''}the mic button, then say these words on their own.`}
       >
         <VoiceOptions />
+      </Section>
+
+      <Section
+        title="Reading aloud"
+        description={`Lectern can read your books aloud, highlighting each word and turning the pages as it goes. Start it in a book with ${listenKey ? `${listenKey} or ` : ''}the headphones button, or from the headphones on a book's cover.`}
+      >
+        <ListenOptions />
       </Section>
 
       <Section
@@ -82,9 +91,10 @@ export default function SettingsPage({
             <p className="ml-auto text-xs text-neutral-500">© 2026 Ben Hardy · MIT licence</p>
           </div>
         </div>
-        <p className="mt-3 text-xs text-neutral-500">
+        <p className="mt-3 text-xs leading-relaxed text-neutral-500">
           Lectern works offline. Your books, reading data and voice never leave this{' '}
-          {isMac ? 'Mac' : 'computer'}.
+          {isMac ? 'Mac' : 'computer'}. The only time it goes online is if you download the natural
+          voices, under Reading aloud.
         </p>
       </Section>
 

@@ -13,6 +13,7 @@ type Props = {
   books: Book[] | null
   folder: LibraryFolder | null
   onOpenBook: (book: Book) => void
+  onListenToBook: (book: Book) => void // open it reading aloud
   onOpenFolder: () => void
   onLibraryChange: () => void // after choosing another library folder
 }
@@ -24,6 +25,7 @@ export default function Home({
   books,
   folder,
   onOpenBook,
+  onListenToBook,
   onOpenFolder,
   onLibraryChange
 }: Props): React.JSX.Element {
@@ -57,6 +59,7 @@ export default function Home({
               books={books}
               folder={folder}
               onOpen={onOpenBook}
+              onListen={onListenToBook}
               onOpenFolder={onOpenFolder}
               onOpenSettings={() => onNavigate('settings')}
               onBooksAdded={onLibraryChange}

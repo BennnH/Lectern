@@ -208,6 +208,9 @@ function ShortcutRow({
           {command.only === 'original' && (
             <span className="ml-2 text-xs text-neutral-500">original pages</span>
           )}
+          {command.listening && (
+            <span className="ml-2 text-xs text-neutral-500">while reading aloud</span>
+          )}
         </p>
 
         <div className="flex flex-wrap items-center justify-end gap-1.5">

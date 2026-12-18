@@ -8,10 +8,17 @@ type Props = {
   tracker: SessionTracker
   page: number
   total: number
+  // While the book is being read aloud: how long the reading has left (seconds), or null
+  secondsLeft: ((scope: 'section' | 'book') => number | null) | null
 }
 
 // A small live panel showing how the current reading session is going (toggle with I)
-export default function SessionPanel({ tracker, page, total }: Props): React.JSX.Element {
+export default function SessionPanel({
+  tracker,
+  page,
+  total,
+  secondsLeft
+}: Props): React.JSX.Element {
   // Re-draw every second so the reading time ticks
   const [, setTick] = useState(0)
   useEffect(() => {
@@ -23,16 +30,39 @@ export default function SessionPanel({ tracker, page, total }: Props): React.JSX
   const start = Math.round(fractionAt(session.startPage, total) * 100)
   const now = Math.round(fractionAt(page, total) * 100)
   const gain = now - start
-  const pace = pagesPerHour(getSessions(), session.bookId)
-
-  const rows: [string, string][] = [
-    ['Reading', formatDuration(tracker.liveActiveMs())],
-    ['Pages', String(session.pagesRead)],
+  const readMs = tracker.liveActiveMs()
+  const heardMs = tracker.liveListenedMs()
+  const listening = tracker.listening
+  const progress: [string, string][] = [
     ['Book page', `${page} of ${total}`],
-    ['Progress', `${start}% → ${now}%  (${gain >= 0 ? '+' : ''}${gain}%)`],
-    ['Pace', pace ? `${Math.round(pace)} pages / hour` : 'Needs ~10 min'],
-    ['Book left', pace ? formatDuration(((total - page) / pace) * 3_600_000) : '—']
+    ['Progress', `${start}% → ${now}%  (${gain >= 0 ? '+' : ''}${gain}%)`]
   ]
+
+  let rows: [string, string][]
+  if (!listening && heardMs === 0) {
+    // Just reading, as before
+    const pace = pagesPerHour(getSessions(), session.bookId)
+    rows = [
+      ['Reading', formatDuration(readMs)],
+      ['Pages', String(session.pagesRead)],
+      ...progress,
+      ['Pace', pace ? `${Math.round(pace)} pages / hour` : 'Needs ~10 min'],
+      ['Book left', pace ? formatDuration(((total - page) / pace) * 3_600_000) : '—']
+    ]
+  } else {
+    rows = []
+    if (readMs > 0 || session.pagesRead > 0) {
+      rows.push(['Reading', formatDuration(readMs)], ['Pages read', String(session.pagesRead)])
+    }
+    rows.push(
+      ['Listening', formatDuration(heardMs)],
+      ['Pages listened', String(session.pagesListened ?? 0)],
+      ...progress
+    )
+    // How long the reading-aloud has left of the book, at the speed it's going now
+    const left = listening && secondsLeft ? secondsLeft('book') : null
+    rows.push(['Left to listen', left === null ? '—' : formatDuration(left * 1000)])
+  }
 
   return (
     <motion.div

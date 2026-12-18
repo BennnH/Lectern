@@ -64,7 +64,11 @@ export function useVoiceCommands({ enabled, noiseFilter, actions }: Options): Vo
   // without restarting the microphone each time they change.
   const onHeard = useEffectEvent((text: string) => {
     const now = Date.now()
-    const decision = decide(text, now, memory.current)
+    let decision = decide(text, now, memory.current)
+    // A command this screen can't do right now (like "pause" when nothing is being read aloud)
+    if (decision.kind !== 'ignore' && !actions[decision.id]) {
+      decision = { kind: 'ignore', reason: 'Not available right now' }
+    }
     memory.current = remember(memory.current, decision, now)
 
     if (decision.kind === 'run') {

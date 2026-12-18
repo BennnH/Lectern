@@ -2,6 +2,7 @@ import { app, ipcMain, protocol, systemPreferences } from 'electron'
 import { createReadStream, existsSync, statSync } from 'fs'
 import { join } from 'path'
 import { Readable } from 'stream'
+import { kokoroResponse } from './kokoro'
 
 // The speech model for voice commands, and access to the microphone.
 //
@@ -21,7 +22,8 @@ function modelPath(): string {
   )
 }
 
-// Must be called before the app is ready
+// Must be called before the app is ready. The natural reading voice's files are served at the
+// same kind of address (lectern://kokoro/, see kokoro.ts).
 export function registerVoiceScheme(): void {
   protocol.registerSchemesAsPrivileged([
     {
@@ -32,8 +34,9 @@ export function registerVoiceScheme(): void {
 }
 
 export function registerVoiceHandlers(): void {
-  // Serves the model file, and nothing else, at MODEL_URL
+  // Serves the model file, and nothing else, at MODEL_URL (and Kokoro's files, see kokoro.ts)
   protocol.handle('lectern', (request) => {
+    if (new URL(request.url).host === 'kokoro') return kokoroResponse(new URL(request.url))
     const path = modelPath()
     if (request.url !== MODEL_URL || !existsSync(path)) {
       return new Response('Not found', { status: 404 })

@@ -20,6 +20,7 @@ interface BookProgress {
   page: number // PDF page
   total: number // PDF page count
   block?: number // position in reflow mode
+  char?: number // and where in that block's text
   percent?: number // 0 to 1
   lastOpened: number
 }
@@ -37,6 +38,10 @@ interface ReadingSession {
   furthestPage: number
   totalPages: number
   pagesRead: number // real PDF pages you spent 7+ seconds on, each counted once per session
+  // Listening to the book read aloud, counted separately from reading. Sessions saved before
+  // Lectern could read aloud don't have these.
+  listenedMs?: number // time it was being read aloud to you (paused time doesn't count)
+  pagesListened?: number // PDF pages you heard for 7+ seconds, each counted once per session
   seen: boolean // whether its recap card has been shown
 }
 

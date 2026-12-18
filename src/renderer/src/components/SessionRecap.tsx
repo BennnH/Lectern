@@ -54,11 +54,22 @@ export default function SessionRecap({ session, onDone }: Props): React.JSX.Elem
   const start = fractionAt(session.startPage, total) * 100
   const end = fractionAt(session.endPage, total) * 100
   const gain = end - start
-  const pace = pagesPerHour(getSessions(), session.bookId)
   const pagesLeft = total - session.endPage
 
-  const shownTime = useCountUp(session.activeMs)
-  const shownPages = useCountUp(session.pagesRead)
+  // A session you mostly listened to is shown as listening, with any reading underneath
+  const listenedMs = session.listenedMs ?? 0
+  const pagesListened = session.pagesListened ?? 0
+  const listened = listenedMs > session.activeMs
+  const main = listened
+    ? { ms: listenedMs, pages: pagesListened, label: 'listening', done: 'listened' }
+    : { ms: session.activeMs, pages: session.pagesRead, label: 'reading', done: 'read' }
+  const other = listened
+    ? { ms: session.activeMs, pages: session.pagesRead, label: 'reading', done: 'read' }
+    : { ms: listenedMs, pages: pagesListened, label: 'listening', done: 'listened' }
+  const pace = pagesPerHour(getSessions(), session.bookId, listened ? 'listening' : 'reading')
+
+  const shownTime = useCountUp(main.ms)
+  const shownPages = useCountUp(main.pages)
   const shownGain = useCountUp(Math.round(gain))
 
   // Esc or Enter closes the card
@@ -93,10 +104,10 @@ export default function SessionRecap({ session, onDone }: Props): React.JSX.Elem
         <h2 className="mt-1 truncate text-lg font-semibold text-neutral-100">{session.title}</h2>
 
         <div className="mt-6 grid grid-cols-3 gap-4">
-          <Stat value={formatDuration(shownTime)} label="reading" />
+          <Stat value={formatDuration(shownTime)} label={main.label} />
           <Stat
             value={String(Math.round(shownPages))}
-            label={session.pagesRead === 1 ? 'page read' : 'pages read'}
+            label={main.pages === 1 ? `page ${main.done}` : `pages ${main.done}`}
           />
           <Stat
             value={`${gain >= 0 ? '+' : '−'}${Math.abs(Math.round(shownGain))}%`}
@@ -129,6 +140,13 @@ export default function SessionRecap({ session, onDone }: Props): React.JSX.Elem
             <span>{pagesLeft === 1 ? '1 page left' : `${pagesLeft} pages left`}</span>
           </div>
         </div>
+
+        {other.ms >= 60_000 && (
+          <p className="mt-5 text-sm text-neutral-400 tabular-nums">
+            Plus {formatDuration(other.ms)} {other.label} · {other.pages}{' '}
+            {other.pages === 1 ? 'page' : 'pages'} {other.done}
+          </p>
+        )}
 
         {pace && pagesLeft > 0 && (
           <p className="mt-5 text-sm text-neutral-400">

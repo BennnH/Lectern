@@ -31,6 +31,8 @@ function readSession(value: unknown): ReadingSession | null {
   ] as const
   if (!numbers.every((key) => isNumber(value[key]))) return null
   const n = (key: (typeof numbers)[number]): number => value[key] as number
+  // Listening, from Lectern 1.1 (older backups don't have it)
+  const { listenedMs, pagesListened } = value
   return {
     id,
     bookId,
@@ -43,6 +45,8 @@ function readSession(value: unknown): ReadingSession | null {
     furthestPage: n('furthestPage'),
     totalPages: n('totalPages'),
     pagesRead: n('pagesRead'),
+    ...(isNumber(listenedMs) ? { listenedMs } : {}),
+    ...(isNumber(pagesListened) ? { pagesListened } : {}),
     seen: true // so old sessions don't pop up recap cards
   }
 }
@@ -50,13 +54,14 @@ function readSession(value: unknown): ReadingSession | null {
 // Your place in a book from the backup, or null if it's damaged
 function readProgress(value: unknown): BookProgress | null {
   if (!isObject(value)) return null
-  const { page, total, lastOpened, block, percent } = value
+  const { page, total, lastOpened, block, char, percent } = value
   if (!isNumber(page) || !isNumber(total) || !isNumber(lastOpened)) return null
   return {
     page,
     total,
     lastOpened,
     ...(isNumber(block) ? { block } : {}),
+    ...(isNumber(char) ? { char } : {}),
     ...(isNumber(percent) ? { percent } : {})
   }
 }

@@ -6,6 +6,7 @@ import { registerLibraryHandlers } from './library'
 import { registerStoreHandlers } from './store'
 import { registerSettingsHandlers } from './settings'
 
+import { registerKokoroHandlers } from './kokoro'
 import { registerVoiceHandlers, registerVoiceScheme } from './voice'
 import { lockDownSession } from './security'
 
@@ -106,6 +107,7 @@ app.whenReady().then(() => {
   registerStoreHandlers()
   registerSettingsHandlers()
   registerVoiceHandlers()
+  registerKokoroHandlers()
   registerWindowHandlers()
   createWindow()
 

@@ -7,6 +7,7 @@ type PageLayoutProps = {
   title: string
   subtitle?: string
   wide?: boolean // for pages with something big on them, like the reading calendar
+  actions?: React.ReactNode // shown on the right of the title, like the Stats page's switch
   children: React.ReactNode
 }
 
@@ -15,6 +16,7 @@ export function PageLayout({
   title,
   subtitle,
   wide = false,
+  actions,
   children
 }: PageLayoutProps): React.JSX.Element {
   return (
@@ -26,9 +28,12 @@ export function PageLayout({
       transition={{ duration: 0.25, ease: EASE_OUT }}
     >
       <div className={`mx-auto px-10 pt-14 pb-16 ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
-        <header className="mb-8">
-          <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-neutral-500">{subtitle}</p>}
+        <header className="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+            {subtitle && <p className="mt-1 text-sm text-neutral-500">{subtitle}</p>}
+          </div>
+          {actions}
         </header>
         {children}
       </div>

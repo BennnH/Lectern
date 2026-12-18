@@ -30,11 +30,17 @@ export function saveSession(session: ReadingSession): void {
 }
 
 // Totals for the Data page
-export function dataSummary(): { sessions: number; books: number; activeMs: number } {
+export function dataSummary(): {
+  sessions: number
+  books: number
+  activeMs: number
+  listenedMs: number
+} {
   return {
     sessions: data.sessions.length,
     books: Object.keys(data.progress).length,
-    activeMs: data.sessions.reduce((total, s) => total + s.activeMs, 0)
+    activeMs: data.sessions.reduce((total, s) => total + s.activeMs, 0),
+    listenedMs: data.sessions.reduce((total, s) => total + (s.listenedMs ?? 0), 0)
   }
 }
 

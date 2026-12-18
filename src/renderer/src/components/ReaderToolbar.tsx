@@ -5,6 +5,7 @@ import {
   Activity,
   CircleQuestionMark,
   Crop,
+  Headphones,
   Maximize,
   Mic,
   MicOff,
@@ -30,6 +31,7 @@ type Props = {
   statsOpen: boolean
   helpOpen: boolean
   voiceOn: boolean
+  listening: boolean // the book is being read aloud
   onCommand: (id: CommandId) => void
 }
 
@@ -153,6 +155,14 @@ export default function ReaderToolbar(props: Props): React.JSX.Element {
         </button>
 
         <Divider />
+
+        <ToolButton
+          label={hint(props.listening ? 'Stop reading aloud' : 'Read aloud', 'listen.toggle')}
+          active={props.listening}
+          onClick={() => onCommand('listen.toggle')}
+        >
+          <Headphones size={16} />
+        </ToolButton>
 
         <ToolButton
           label={hint('Session stats', 'stats.toggle')}

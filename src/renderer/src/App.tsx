@@ -9,8 +9,10 @@ import { loadSettings } from './lib/settings'
 import { isWorthKeeping } from './lib/stats'
 import type { PageId } from './lib/pages'
 
-// Home is the sidebar and its pages; the reader takes over the whole window
-type Screen = { name: 'splash' } | { name: 'home' } | { name: 'reader'; book: Book }
+// Home is the sidebar and its pages; the reader takes over the whole window. `listen` opens the
+// book reading it aloud.
+type Screen =
+  { name: 'splash' } | { name: 'home' } | { name: 'reader'; book: Book; listen: boolean }
 
 const isMac = window.api.platform === 'darwin'
 
@@ -67,7 +69,14 @@ function App(): React.JSX.Element {
   const finishSplash = useCallback(() => {
     setScreen((current) => (current.name === 'splash' ? { name: 'home' } : current))
   }, [])
-  const openBook = useCallback((book: Book) => setScreen({ name: 'reader', book }), [])
+  const openBook = useCallback(
+    (book: Book) => setScreen({ name: 'reader', book, listen: false }),
+    []
+  )
+  const listenToBook = useCallback(
+    (book: Book) => setScreen({ name: 'reader', book, listen: true }),
+    []
+  )
   const closeBook = useCallback((session: ReadingSession | null) => {
     setScreen({ name: 'home' })
     if (session) setRecap(session)
@@ -99,12 +108,18 @@ function App(): React.JSX.Element {
             books={books}
             folder={folder}
             onOpenBook={openBook}
+            onListenToBook={listenToBook}
             onOpenFolder={openFolder}
             onLibraryChange={refresh}
           />
         )}
         {screen.name === 'reader' && (
-          <Reader key={`reader-${screen.book.id}`} book={screen.book} onClose={closeBook} />
+          <Reader
+            key={`reader-${screen.book.id}`}
+            book={screen.book}
+            listen={screen.listen}
+            onClose={closeBook}
+          />
         )}
       </AnimatePresence>
 

@@ -29,6 +29,14 @@ declare global {
     saveSettings(settings: SavedSettings): Promise<void>
     voiceModel(): Promise<{ url: string; available: boolean }>
     microphoneAccess(): Promise<'granted' | 'denied'>
+    // The natural voices installed (none until they're downloaded), and where their files are
+    kokoroVoices(): Promise<{ base: string; voices: string[] }>
+    // Downloads the natural voices: the only time Lectern goes online (see
+    // src/main/kokoroDownload.ts). Progress comes to onKokoroProgress.
+    downloadKokoro(): Promise<{ ok: boolean; cancelled?: boolean; error?: string }>
+    cancelKokoroDownload(): Promise<void>
+    removeKokoro(): Promise<void>
+    onKokoroProgress(callback: (progress: { done: number; total: number }) => void): () => void
     keepScreenOn(on: boolean): Promise<void>
     toggleFullscreen(): Promise<void>
     isFullscreen(): Promise<boolean>

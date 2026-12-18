@@ -1,4 +1,4 @@
-import { dayKey, type DayTotals } from './stats'
+import { dayKey, startOfWeek, type DayTotals } from './stats'
 
 // The reading calendar: a year of days laid out like GitHub's contribution graph.
 // Each column is a week (oldest on the left) and each row a day, Monday at the top.
@@ -18,35 +18,37 @@ export type CalendarDay = {
 
 export type MonthLabel = { week: number; label: string }
 
+// What makes a day brighter: pages for reading, time for listening
+export type Measure = (day: { pages: number; activeMs: number }) => number
+
+const byPages: Measure = (day) => day.pages
+
 export type Calendar = {
   weeks: CalendarDay[][] // weeks[week][day], day 0 = Monday … 6 = Sunday
   months: MonthLabel[] // where each month starts, for the labels along the top
   totals: { pages: number; days: number; activeMs: number }
 }
 
-// Monday of the week containing `date`, at midnight
-function startOfWeek(date: Date): Date {
-  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
-  return monday
-}
-
-// Turns pages read into a shade. Each reading day is ranked against your other reading
-// days, so the brightest quarter are your biggest days. Ranking (rather than comparing
-// with your single best day) stops one huge day making every other day look faint.
-export function levelScale(pagesOnReadingDays: number[]): (pages: number) => number {
-  const sorted = pagesOnReadingDays.filter((p) => p > 0).sort((a, b) => a - b)
-  return (pages) => {
-    if (pages <= 0 || sorted.length === 0) return 0
-    // How many reading days had this many pages or fewer
+// Turns an amount (pages read, or time listened) into a shade. Each day is ranked against
+// your other days, so the brightest quarter are your biggest days. Ranking (rather than
+// comparing with your single best day) stops one huge day making every other day look faint.
+export function levelScale(amounts: number[]): (amount: number) => number {
+  const sorted = amounts.filter((a) => a > 0).sort((a, b) => a - b)
+  return (amount) => {
+    if (amount <= 0 || sorted.length === 0) return 0
+    // How many days had this much or less
     let rank = 0
-    while (rank < sorted.length && sorted[rank] <= pages) rank += 1
+    while (rank < sorted.length && sorted[rank] <= amount) rank += 1
     return Math.max(1, Math.ceil((LEVELS * rank) / sorted.length))
   }
 }
 
 // Builds the last 53 weeks, ending with the current week
-export function buildCalendar(days: Map<string, DayTotals>, today = new Date()): Calendar {
+export function buildCalendar(
+  days: Map<string, DayTotals>,
+  measure: Measure = byPages,
+  today = new Date()
+): Calendar {
   const todayKey = dayKey(today.getTime())
   const cursor = startOfWeek(today)
   cursor.setDate(cursor.getDate() - (WEEKS - 1) * 7)
@@ -74,8 +76,8 @@ export function buildCalendar(days: Map<string, DayTotals>, today = new Date()):
 
   // Second pass: shades, now that every reading day in view is known
   const shown = weeks.flat().filter((d) => !d.future && d.level > 0)
-  const scale = levelScale(shown.map((d) => d.pages))
-  for (const day of shown) day.level = Math.max(1, scale(day.pages))
+  const scale = levelScale(shown.map(measure))
+  for (const day of shown) day.level = Math.max(1, scale(measure(day)))
 
   return {
     weeks,

@@ -14,6 +14,8 @@ import { getSettings, type ReadingMode, type Shortcuts } from './settings'
 // "my stats", "library") were recognised far more reliably than short similar-sounding
 // words ("turn", "back", "stats", "done"), which were often mistaken for each other.
 // Every word listed here is one more thing the recogniser can mishear, so keep them distinct.
+// While a book is being read aloud the microphone can hear the reading too, so only a few
+// voice commands work then (see VOICE_WHILE_READING_ALOUD in Reader.tsx).
 
 export type CommandId =
   | 'page.next'
@@ -26,13 +28,19 @@ export type CommandId =
   | 'view.theme'
   | 'view.crop'
   | 'view.fit'
+  | 'listen.toggle'
+  | 'listen.playpause'
+  | 'listen.back'
+  | 'listen.forward'
+  | 'listen.resume'
+  | 'listen.pause'
   | 'stats.toggle'
   | 'book.close'
   | 'voice.toggle'
   | 'window.fullscreen'
   | 'help.toggle'
 
-export type CommandGroup = 'Pages' | 'Text and view' | 'Session' | 'Window'
+export type CommandGroup = 'Pages' | 'Text and view' | 'Listening' | 'Session' | 'Window'
 
 export type Command = {
   id: CommandId
@@ -49,6 +57,8 @@ export type Command = {
   strict?: boolean
   // Only works in this reading mode
   only?: ReadingMode
+  // Only works while the book is being read aloud (listen mode)
+  listening?: boolean
 }
 
 export const COMMANDS: Command[] = [
@@ -125,6 +135,51 @@ export const COMMANDS: Command[] = [
     only: 'original'
   },
   {
+    id: 'listen.toggle',
+    label: 'Read aloud on / off',
+    group: 'Listening',
+    keys: ['l'],
+    voice: []
+  },
+  {
+    id: 'listen.playpause',
+    label: 'Play / pause',
+    group: 'Listening',
+    keys: ['p', 'MediaPlayPause'],
+    voice: []
+  },
+  {
+    id: 'listen.back',
+    label: 'Back 10 seconds',
+    group: 'Listening',
+    keys: [',', 'MediaTrackPrevious'],
+    voice: ['rewind'],
+    listening: true
+  },
+  {
+    id: 'listen.forward',
+    label: 'Forward 10 seconds',
+    group: 'Listening',
+    keys: ['.', 'MediaTrackNext'],
+    voice: [],
+    listening: true
+  },
+  {
+    id: 'listen.resume',
+    label: 'Start or carry on reading aloud',
+    group: 'Listening',
+    keys: [],
+    voice: ['read aloud']
+  },
+  {
+    id: 'listen.pause',
+    label: 'Pause reading aloud',
+    group: 'Listening',
+    keys: [],
+    voice: ['pause'],
+    listening: true
+  },
+  {
     id: 'stats.toggle',
     label: 'Session stats',
     group: 'Session',
@@ -164,7 +219,13 @@ export const COMMANDS: Command[] = [
   }
 ]
 
-export const COMMAND_GROUPS: CommandGroup[] = ['Pages', 'Text and view', 'Session', 'Window']
+export const COMMAND_GROUPS: CommandGroup[] = [
+  'Pages',
+  'Text and view',
+  'Listening',
+  'Session',
+  'Window'
+]
 
 // What each screen does for each command (a screen only lists the ones it supports)
 export type CommandActions = Partial<Record<CommandId, () => void>>

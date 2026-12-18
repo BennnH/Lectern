@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { FilePlus, Flame } from 'lucide-react'
+import { FilePlus, Flame, Headphones } from 'lucide-react'
 import BookCard from './BookCard'
 import { getSessions } from '../lib/store'
 import { currentStreak, formatDuration, todayTotals } from '../lib/stats'
@@ -10,6 +10,7 @@ type Props = {
   books: Book[] | null
   folder: LibraryFolder | null
   onOpen: (book: Book) => void
+  onListen: (book: Book) => void // open it reading aloud
   onOpenFolder: () => void
   onOpenSettings: () => void
   onBooksAdded: () => void // the library needs listing again
@@ -39,13 +40,15 @@ export default function Library({
   books,
   folder,
   onOpen,
+  onListen,
   onOpenFolder,
   onOpenSettings,
   onBooksAdded
 }: Props): React.JSX.Element {
-  // Today's reading and your streak, shown under the title
+  // Today's reading and listening, and your reading streak, shown under the title
   const sessions = getSessions()
   const today = todayTotals(sessions)
+  const listenedToday = todayTotals(sessions, 'listening')
   const streak = currentStreak(sessions)
 
   // Dropping PDFs here copies them into the library folder (not if it's missing)
@@ -113,6 +116,11 @@ export default function Library({
                     <span>
                       · Today {today.pages} {today.pages === 1 ? 'page' : 'pages'},{' '}
                       {formatDuration(today.activeMs)}
+                    </span>
+                  )}
+                  {listenedToday && (
+                    <span className="flex items-center gap-1">
+                      · <Headphones size={13} /> {formatDuration(listenedToday.activeMs)} today
                     </span>
                   )}
                   {streak > 0 && (
@@ -184,7 +192,13 @@ export default function Library({
           {books && books.length > 0 && (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] items-start gap-x-6 gap-y-10">
               {books.map((book, index) => (
-                <BookCard key={book.id} book={book} index={index} onOpen={() => onOpen(book)} />
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  index={index}
+                  onOpen={() => onOpen(book)}
+                  onListen={() => onListen(book)}
+                />
               ))}
             </div>
           )}

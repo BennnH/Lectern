@@ -35,6 +35,19 @@ const api = {
 
   voiceModel: () => ipcRenderer.invoke('voice:model'),
   microphoneAccess: () => ipcRenderer.invoke('voice:microphone-access'),
+  kokoroVoices: () => ipcRenderer.invoke('kokoro:voices'),
+  downloadKokoro: () => ipcRenderer.invoke('kokoro:download'),
+  cancelKokoroDownload: () => ipcRenderer.invoke('kokoro:cancel'),
+  removeKokoro: () => ipcRenderer.invoke('kokoro:remove'),
+  // Calls back as the natural voices download; returns a function that stops listening
+  onKokoroProgress: (callback: (progress: { done: number; total: number }) => void) => {
+    const listener = (_event: IpcRendererEvent, progress: { done: number; total: number }): void =>
+      callback(progress)
+    ipcRenderer.on('kokoro:progress', listener)
+    return () => {
+      ipcRenderer.removeListener('kokoro:progress', listener)
+    }
+  },
 
   keepScreenOn: (on: boolean) => ipcRenderer.invoke('window:keep-screen-on', on),
   toggleFullscreen: () => ipcRenderer.invoke('window:toggle-fullscreen'),

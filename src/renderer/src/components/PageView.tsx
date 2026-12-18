@@ -9,11 +9,14 @@ import {
   type RenderOptions
 } from '../lib/pdf'
 import type { PageTheme, ReaderSettings } from '../lib/settings'
+import type { Spoken } from '../lib/listen/narrator'
 
 // What the reader can ask a view to do (both PageView and ReflowView provide this)
 export type ViewHandle = {
   next: () => void
   prev: () => void
+  // Reflow only: highlight the words being read aloud and keep them on screen (null clears it)
+  follow?: (spoken: Spoken | null) => void
 }
 
 type Props = {

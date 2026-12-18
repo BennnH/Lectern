@@ -13,7 +13,7 @@ export type PageInfo = {
 
 export const PAGES: PageInfo[] = [
   { id: 'library', label: 'Library', icon: Library },
-  { id: 'stats', label: 'Reading stats', icon: ChartColumn },
+  { id: 'stats', label: 'Stats', icon: ChartColumn },
   { id: 'settings', label: 'Settings', icon: Settings },
   { id: 'data', label: 'Data', icon: Database }
 ]

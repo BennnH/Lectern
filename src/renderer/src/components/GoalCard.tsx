@@ -1,10 +1,21 @@
 import { useState } from 'react'
-import { Check, Pencil, Target } from 'lucide-react'
-import { getSettings, updateSettings } from '../lib/settings'
+import { Check, Pencil, type LucideIcon } from 'lucide-react'
 
 type Props = {
-  pagesToday: number
+  goal: number | null // null for no goal
+  done: number // progress so far, in the goal's units
   colour: string // the reading calendar's colour, used for the progress bar
+  icon: LucideIcon
+  text: {
+    set: string // "Set a daily reading goal"
+    hint: string // "Choose how many pages to aim for each day."
+    name: string // "Daily goal", next to the box
+    unit: string // "pages a day", after the box
+    progress: string // "pages today", after "12 / 50"
+    placeholder: string // "50"
+  }
+  format?: (amount: number) => string // how to show amounts, e.g. minutes as "1 h 5 m"
+  onChange: (goal: number | null) => void
 }
 
 const CARD =
@@ -13,9 +24,17 @@ const ICON = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-
 const BUTTON =
   'rounded-full px-4 py-1.5 text-sm text-neutral-300 transition hover:bg-white/10 hover:text-white'
 
-// Your daily reading goal, above the reading calendar: set one, see today's progress, or change it
-export default function DailyGoal({ pagesToday, colour }: Props): React.JSX.Element {
-  const [goal, setGoal] = useState(() => getSettings().dailyGoal)
+// A goal above the calendar on the Stats page (pages a day for reading, minutes a week for
+// listening): set one, see how you're doing, or change it
+export default function GoalCard({
+  goal,
+  done,
+  colour,
+  icon: Icon,
+  text,
+  format = String,
+  onChange
+}: Props): React.JSX.Element {
   const [editing, setEditing] = useState(false)
   // What's typed in the box while editing
   const [draft, setDraft] = useState('')
@@ -26,8 +45,7 @@ export default function DailyGoal({ pagesToday, colour }: Props): React.JSX.Elem
   }
 
   const save = (newGoal: number | null): void => {
-    setGoal(newGoal)
-    updateSettings({ dailyGoal: newGoal })
+    onChange(newGoal)
     setEditing(false)
   }
 
@@ -44,16 +62,16 @@ export default function DailyGoal({ pagesToday, colour }: Props): React.JSX.Elem
         }}
       >
         <span className={`${ICON} text-neutral-400`}>
-          <Target size={16} />
+          <Icon size={16} />
         </span>
-        <label htmlFor="daily-goal" className="text-sm text-neutral-200">
-          Daily goal
+        <label htmlFor="goal" className="text-sm text-neutral-200">
+          {text.name}
         </label>
         <input
-          id="daily-goal"
+          id="goal"
           autoFocus
           value={draft}
-          placeholder="50"
+          placeholder={text.placeholder}
           inputMode="numeric"
           maxLength={4}
           // Numbers only
@@ -63,7 +81,7 @@ export default function DailyGoal({ pagesToday, colour }: Props): React.JSX.Elem
           }}
           className="w-20 rounded-lg bg-black/30 px-3 py-1.5 text-sm text-neutral-100 tabular-nums ring-1 ring-white/10 outline-none placeholder:text-neutral-600 focus:ring-white/30"
         />
-        <span className="text-sm text-neutral-500">pages a day</span>
+        <span className="text-sm text-neutral-500">{text.unit}</span>
         <div className="ml-auto flex items-center gap-1">
           {goal !== null && (
             <button type="button" onClick={() => save(null)} className={BUTTON}>
@@ -89,11 +107,11 @@ export default function DailyGoal({ pagesToday, colour }: Props): React.JSX.Elem
     return (
       <div className={CARD}>
         <span className={`${ICON} text-neutral-400`}>
-          <Target size={16} />
+          <Icon size={16} />
         </span>
         <div>
-          <p className="text-sm text-neutral-200">Set a daily reading goal</p>
-          <p className="text-xs text-neutral-500">Choose how many pages to aim for each day.</p>
+          <p className="text-sm text-neutral-200">{text.set}</p>
+          <p className="text-xs text-neutral-500">{text.hint}</p>
         </div>
         <button
           type="button"
@@ -106,36 +124,37 @@ export default function DailyGoal({ pagesToday, colour }: Props): React.JSX.Elem
     )
   }
 
-  const reached = pagesToday >= goal
+  const reached = done >= goal
   return (
     <div className={CARD}>
       <span className={ICON} style={{ color: reached ? colour : undefined }}>
-        {reached ? <Check size={16} /> : <Target size={16} className="text-neutral-400" />}
+        {reached ? <Check size={16} /> : <Icon size={16} className="text-neutral-400" />}
       </span>
       <p className="text-sm whitespace-nowrap text-neutral-500 tabular-nums">
-        <span className="font-medium text-neutral-100">{pagesToday}</span> / {goal} pages today
+        <span className="font-medium text-neutral-100">{format(done)}</span> / {format(goal)}{' '}
+        {text.progress}
       </p>
       <div
         role="progressbar"
-        aria-label="Today's pages"
+        aria-label={text.name}
         aria-valuemin={0}
         aria-valuemax={goal}
-        aria-valuenow={Math.min(pagesToday, goal)}
+        aria-valuenow={Math.min(done, goal)}
         className="h-1.5 min-w-16 flex-1 overflow-hidden rounded-full bg-white/5"
       >
         <div
           className="h-full rounded-full transition-[width] duration-500"
-          style={{ width: `${Math.min(pagesToday / goal, 1) * 100}%`, backgroundColor: colour }}
+          style={{ width: `${Math.min(done / goal, 1) * 100}%`, backgroundColor: colour }}
         />
       </div>
       <p className="text-xs whitespace-nowrap text-neutral-500 tabular-nums">
-        {reached ? 'Goal reached' : `${goal - pagesToday} to go`}
+        {reached ? 'Goal reached' : `${format(goal - done)} to go`}
       </p>
       <button
         type="button"
         onClick={startEditing}
-        title="Change daily goal"
-        aria-label="Change daily goal"
+        title={`Change ${text.name.toLowerCase()}`}
+        aria-label={`Change ${text.name.toLowerCase()}`}
         className="-mr-2 rounded-full p-2 text-neutral-500 transition hover:bg-white/10 hover:text-white"
       >
         <Pencil size={14} />

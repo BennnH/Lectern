@@ -37,3 +37,19 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Reading aloud: the word being read, and its sentence (see ReflowView.tsx). The dark theme
+   gets softer colours of its own. */
+::highlight(lectern-sentence-light) {
+  background-color: rgb(234 179 8 / 0.14);
+}
+::highlight(lectern-word-light) {
+  background-color: rgb(234 179 8 / 0.42);
+}
+::highlight(lectern-sentence-dark) {
+  background-color: rgb(250 204 21 / 0.08);
+}
+::highlight(lectern-word-dark) {
+  background-color: rgb(250 204 21 / 0.3);
+  color: #fffbeb;
+}

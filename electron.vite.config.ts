@@ -17,6 +17,7 @@ const BUNDLED_PACKAGES = [
   'motion',
   'motion-dom',
   'motion-utils',
+  'onnxruntime-web',
   'pdfjs-dist',
   'react',
   'react-dom',
@@ -50,7 +51,27 @@ function collectLicences(): Licence[] {
     licence: 'Apache-2.0',
     text: `Copyright 2020 Alpha Cephei Inc\n\n${apache}`
   }
-  return [...packages, voiceModel]
+  // The natural voices and their pronunciation dictionaries (downloaded from Settings, see
+  // src/main/kokoroDownload.ts)
+  const kokoro = {
+    name: 'Kokoro 82M speech model and voices (ONNX, by onnx-community)',
+    version: '1.0',
+    licence: 'Apache-2.0',
+    text: `Kokoro-82M by hexgrad, converted to ONNX by onnx-community.\n\n${apache}`
+  }
+  const misaki = {
+    name: 'misaki pronunciation dictionaries',
+    version: '0.9.4',
+    licence: 'Apache-2.0',
+    text: `misaki by hexgrad.\n\n${apache}`
+  }
+  const rules = {
+    name: 'Letter-to-sound rules (NRL Report 7948), as written out in HeadTTS',
+    version: '1.4',
+    licence: 'MIT',
+    text: `Copyright (c) 2025 Mika Suominen\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`
+  }
+  return [...packages, voiceModel, kokoro, misaki, rules]
 }
 
 // Lets the app `import('virtual:licences')` to get the list above. "Virtual" because there's no
@@ -74,6 +95,10 @@ export default defineConfig({
         '@renderer': resolve('src/renderer/src')
       }
     },
-    plugins: [react(), tailwindcss(), licences()]
+    plugins: [react(), tailwindcss(), licences()],
+    // The natural voice's worker (lib/listen/kokoro/worker.ts) is a module, like the rest of the
+    // page, and ONNX Runtime finds its own files, so Vite leaves it as it is
+    worker: { format: 'es' },
+    optimizeDeps: { exclude: ['onnxruntime-web'] }
   }
 })

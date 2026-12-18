@@ -5,13 +5,15 @@ import { EASE_OUT } from '../lib/motion'
 import { PALETTES } from '../lib/palettes'
 
 type Props = {
-  pages: number // pages read today
+  title: string // "Daily goal reached!"
+  detail: string // "50 pages today"
   colour: string // the reading calendar's colour
 }
 
-// Shown in the reader the moment you reach your daily goal: a burst of confetti and a banner.
-// With Reduce Motion turned on (System Settings → Accessibility), just the banner.
-export default function GoalReached({ pages, colour }: Props): React.JSX.Element {
+// Shown in the reader the moment you reach your daily reading goal (or weekly listening goal):
+// a burst of confetti and a banner. With Reduce Motion turned on (System Settings →
+// Accessibility), just the banner.
+export default function GoalReached({ title, detail, colour }: Props): React.JSX.Element {
   const reduceMotion = useReducedMotion()
 
   return (
@@ -33,8 +35,8 @@ export default function GoalReached({ pages, colour }: Props): React.JSX.Element
             <Trophy size={17} />
           </span>
           <div>
-            <p className="text-sm font-medium text-neutral-100">Daily goal reached!</p>
-            <p className="text-xs text-neutral-400 tabular-nums">{pages} pages today</p>
+            <p className="text-sm font-medium text-neutral-100">{title}</p>
+            <p className="text-xs text-neutral-400 tabular-nums">{detail}</p>
           </div>
         </motion.div>
       </div>

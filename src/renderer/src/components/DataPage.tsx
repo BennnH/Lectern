@@ -14,7 +14,7 @@ const CLEAR_OPTIONS: Record<DataClearScope, { title: string; details: string; co
   stats: {
     title: 'Clear reading stats?',
     details:
-      'This deletes every reading session: your reading time, pages read, streaks and pace. Your place in each book is kept.',
+      'This deletes every reading session: your reading and listening time, pages read, streaks and pace. Your place in each book is kept.',
     confirm: 'Clear stats'
   },
   all: {
@@ -107,12 +107,16 @@ export default function DataPage(): React.JSX.Element {
     <PageLayout title="Data" subtitle="Everything Lectern has recorded about your reading">
       <Section title={`Stored on this ${isMac ? 'Mac' : 'computer'}`}>
         <div className="rounded-2xl bg-white/[0.03] p-5 ring-1 ring-white/5">
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <Stat value={String(summary.sessions)} label="reading sessions" />
             <Stat value={String(summary.books)} label="books with progress" />
             <Stat
               value={summary.activeMs > 0 ? formatDuration(summary.activeMs) : '0 min'}
               label="time read"
+            />
+            <Stat
+              value={summary.listenedMs > 0 ? formatDuration(summary.listenedMs) : '0 min'}
+              label="time listened"
             />
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-4">

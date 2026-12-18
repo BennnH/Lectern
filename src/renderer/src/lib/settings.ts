@@ -57,6 +57,20 @@ export type VoiceSettings = {
   noiseFilter: boolean
 }
 
+// --- Listening (reading aloud, see lib/listen) ---
+
+export type ListeningSettings = {
+  // The chosen voice: a Mac voice's voiceURI, a natural voice ("kokoro:bf_emma"), or null for
+  // the best match
+  voice: string | null
+  rate: number // speaking speed: 1 is the voice's normal speed
+  // Whether to mention the natural voices while listening with a Mac voice (until you close it)
+  naturalVoicesTip: boolean
+}
+
+// Speeds you can choose while listening
+export const LISTEN_RATES = [0.75, 1, 1.25, 1.5, 1.75, 2]
+
 // --- Keyboard shortcuts ---
 
 // Commands whose keys you've changed, and their keys (see lib/commands.ts). Commands not
@@ -68,16 +82,20 @@ export type Shortcuts = Partial<Record<CommandId, string[]>>
 export type Settings = {
   reader: ReaderSettings
   voice: VoiceSettings
+  listening: ListeningSettings
   calendarPalette: string // a palette id from lib/palettes.ts
   dailyGoal: number | null // pages a day, or null for no goal
+  weeklyListeningGoal: number | null // minutes a week, or null for no goal
   shortcuts: Shortcuts
 }
 
 const DEFAULTS: Settings = {
   reader: DEFAULT_READER_SETTINGS,
   voice: { noiseFilter: true },
+  listening: { voice: null, rate: 1, naturalVoicesTip: true },
   calendarPalette: PALETTES[0].id,
   dailyGoal: null,
+  weeklyListeningGoal: null,
   shortcuts: {}
 }
 
@@ -107,13 +125,31 @@ export function updateSettings(change: Partial<Settings>): void {
 // Settings saved by an older version may be missing something: fill in the defaults
 function withDefaults(saved: SavedSettings): Settings {
   const palette = saved.calendarPalette
-  const goal = saved.dailyGoal
   return {
     reader: { ...DEFAULTS.reader, ...(saved.reader as Partial<ReaderSettings>) },
     voice: { ...DEFAULTS.voice, ...(saved.voice as Partial<VoiceSettings>) },
+    listening: readListening(saved.listening),
     calendarPalette: typeof palette === 'string' ? palette : DEFAULTS.calendarPalette,
-    dailyGoal: typeof goal === 'number' && goal >= 1 ? Math.round(goal) : null,
+    dailyGoal: readGoal(saved.dailyGoal),
+    weeklyListeningGoal: readGoal(saved.weeklyListeningGoal),
     shortcuts: readShortcuts(saved.shortcuts)
+  }
+}
+
+// A goal is a whole number, 1 or more (anything else means no goal)
+function readGoal(saved: unknown): number | null {
+  return typeof saved === 'number' && saved >= 1 ? Math.round(saved) : null
+}
+
+function readListening(saved: unknown): ListeningSettings {
+  const value = (typeof saved === 'object' && saved !== null ? saved : {}) as Record<
+    string,
+    unknown
+  >
+  return {
+    voice: typeof value.voice === 'string' ? value.voice : null,
+    rate: typeof value.rate === 'number' && LISTEN_RATES.includes(value.rate) ? value.rate : 1,
+    naturalVoicesTip: value.naturalVoicesTip !== false
   }
 }
 
