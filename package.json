@@ -1,7 +1,7 @@
 {
   "name": "lectern",
   "productName": "Lectern",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A PDF reader with offline voice commands for hands-free reading, plus reading stats",
   "main": "./out/main/index.js",
   "author": "Ben Hardy",
